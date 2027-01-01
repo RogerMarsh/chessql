@@ -77,9 +77,9 @@ class FunctionCallEnd(filters.RightCompoundPlace):
 
     """
 
-    def place_node_in_tree(self):
+    def place_node_in_tree(self, verify_parent=True):
         """Delegate then add function body to container cursor."""
-        super().place_node_in_tree()
+        super().place_node_in_tree(verify_parent=False)
         container = self.container
         self._raise_if_cursor_is_not_expected_class(filters.FunctionCall)
         if container.function_body_cursor is None:
@@ -153,10 +153,12 @@ class FunctionCallEnd(filters.RightCompoundPlace):
             filters.BraceRight(
                 match_=body[-1], container=container
             ).place_node_in_tree()
-            # Setting completed outside verify_children_and_set_types()
-            # needs a note of justification.
-            cursor.completed = True
+            cursor.verify_children_and_set_types(set_node_completed=True)
             container.cursor = cursor
+        else:
+            container.cursor.verify_children_and_set_types(
+                set_node_completed=True
+            )
 
 
 def parenthesis_right(match_=None, container=None):

@@ -1107,7 +1107,8 @@ class InfixLeft(Infix):
                 self._swap_tree_position(ancestor)
             else:
                 self._swap_tree_position(ancestor.parent.parent)
-            parent.verify_children_and_set_types(set_node_completed=True)
+            if not parent.completed:
+                parent.verify_children_and_set_types(set_node_completed=True)
             self._verify_and_set_filter_type(parent)
             return
         # For 'if 1 + 2 then k' (legal nonsense left association in 'if').
@@ -1165,7 +1166,8 @@ class InfixRight(Infix):
                 self._swap_tree_position(ancestor)
             else:
                 self._swap_tree_position(ancestor.parent)
-            parent.verify_children_and_set_types(set_node_completed=True)
+            if not parent.completed:
+                parent.verify_children_and_set_types(set_node_completed=True)
             self._verify_and_set_filter_type(parent)
             return
         # For 'if 1 > 2 then k' (legal nonsense right association in 'if').
