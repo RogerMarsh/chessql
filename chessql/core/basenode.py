@@ -267,7 +267,8 @@ class BaseNode:
         while node and node.complete():
             node.children[-1].parent = node.parent
             node.parent.children.append(node.children.pop())
-            node.verify_children_and_set_types(set_node_completed=True)
+            if not node.completed:
+                node.verify_children_and_set_types(set_node_completed=True)
             node = node.parent
         return node
 

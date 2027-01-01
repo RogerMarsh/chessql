@@ -166,7 +166,7 @@ class RightCompoundPlace(structure.CQLObject):
     is refernced by classes and functions that are mentioned.
     """
 
-    def place_node_in_tree(self):
+    def place_node_in_tree(self, verify_parent=True):
         r"""Override, move to whitespace and set cursor to parent.
 
         The superclass place_node_in_tree method assumes placement is done
@@ -189,9 +189,10 @@ class RightCompoundPlace(structure.CQLObject):
         container = self.container
         container.whitespace.append(self)
         del self.parent.children[-1]
-        # Setting completed outside verify_children_and_set_types()
-        # needs a note of justification.
-        self.parent.completed = True
+        if verify_parent:
+            self.parent.verify_children_and_set_types(set_node_completed=True)
+        else:
+            self.parent.completed = True
         container.cursor = self.parent
         # Class instances for tokens treated as whitespace have no parent.
         self.parent = None
@@ -272,9 +273,10 @@ class RepeatConstituent(structure.Complete):
             ):
                 node.children.append(self.container.cursor.children.pop())
                 node.children[-1].parent = node
-                self.container.cursor.verify_children_and_set_types(
-                    set_node_completed=True
-                )
+                if not self.container.cursor.completed:
+                    self.container.cursor.verify_children_and_set_types(
+                        set_node_completed=True
+                    )
                 self.container.cursor = self
                 return
             node = node.parent
@@ -283,7 +285,8 @@ class RepeatConstituent(structure.Complete):
         while node and node.complete() and not isinstance(node, LineArrow):
             node.children[-1].parent = node.parent
             node.parent.children.append(node.children.pop())
-            node.verify_children_and_set_types(set_node_completed=True)
+            if not node.completed:
+                node.verify_children_and_set_types(set_node_completed=True)
             node = node.parent
         if not isinstance(
             self.parent, (LineArrow, LineConstituentParenthesisLeft)
@@ -1019,9 +1022,7 @@ class TargetConditionsEnd(structure.CQLObject):
             parent_parent, (structure.MoveInfix, structure.DashOrTake)
         ):
             parent_parent.filter_type = children[-1].filter_type
-        # Setting completed outside verify_children_and_set_types()
-        # needs a note of justification.
-        self.parent.completed = True
+        self.parent.verify_children_and_set_types(set_node_completed=True)
         container.cursor = self.parent
 
 
@@ -1088,7 +1089,8 @@ class LineArrow(structure.CQLObject):
                 break
             node.children[-1].parent = node.parent
             node.parent.children.append(node.children.pop())
-            node.verify_children_and_set_types(set_node_completed=True)
+            if not node.completed:
+                node.verify_children_and_set_types(set_node_completed=True)
             node = node.parent
         self.raise_if_name_parameter_not_for_filters()
         self._raise_if_other_line_arrow_present()
